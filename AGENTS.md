@@ -1,11 +1,5 @@
 # AGENTS.md
 
-Guidance for AI coding agents working in this repository.
-
-## Project overview
-
-# AGENTS.md
-
 Panduan untuk agen AI dan kontributor yang bekerja di proyek ini.
 
 ## Ringkasan proyek
@@ -126,14 +120,14 @@ dart run build_runner build --delete-conflicting-outputs   # setelah drift ditam
 - [x] 1. Buat proyek dan pasang paket
 - [x] 2. Domain dan service palsu: `Message`, `Conversation`, `ChatService`,
       `LoremChatService` (+ tes)
-- [ ] 3. `ChatScreen` dengan data di memori (`ChatController`, `MessageList`,
+- [x] 3. `ChatScreen` dengan data di memori (`ChatController`, `MessageList`,
       `MessageBubble`, `Composer`)
 - [ ] 4. Poles tampilan ala Claude: tema, auto-scroll, indikator mengetik,
       markdown
 - [ ] 5. Daftar percakapan dan navigasi `go_router`
 - [ ] 6. Penyimpanan drift dan `ChatRepository`
-- [ ] 7. Opsional: stop generate, regenerate, salin pesan, judul otomatis,
-      dark mode
+- [ ] 7. Opsional: regenerate, salin pesan, judul otomatis, dark mode
+      (tombol stop generate sudah ada di `Composer`)
 
 ## Yang perlu dihindari
 
