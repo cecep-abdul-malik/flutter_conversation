@@ -14,6 +14,12 @@ class App extends StatelessWidget {
         colorSchemeSeed: Colors.deepOrange,
         useMaterial3: true,
       ),
+      darkTheme: ThemeData(
+        colorSchemeSeed: Colors.deepOrange,
+        brightness: Brightness.dark,
+        useMaterial3: true,
+      ),
+      themeMode: ThemeMode.system,
       home: const ChatScreen(),
     );
   }
