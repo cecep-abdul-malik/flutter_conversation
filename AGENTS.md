@@ -4,117 +4,141 @@ Guidance for AI coding agents working in this repository.
 
 ## Project overview
 
-A Flutter conversation app that imitates the look and feel of the Claude app (chat list, message thread, composer), but **does not use any AI**. Every "assistant" reply is generated locally as lorem ipsum text.
+# AGENTS.md
 
-- Purpose: UI/UX practice and a clean Flutter architecture reference.
-- No backend, no network calls, no API keys, no AI SDKs.
-- Replies are produced by a local lorem ipsum generator and may be streamed character-by-character or word-by-word to mimic typing.
+Panduan untuk agen AI dan kontributor yang bekerja di proyek ini.
 
-## Hard rules
+## Ringkasan proyek
 
-- Do NOT add any LLM/AI API, SDK, or network dependency. Replies must stay local lorem ipsum.
-- Do NOT copy Anthropic/Claude logos, icons, fonts, or other proprietary assets. Recreate the layout and behavior with original or open-licensed assets (e.g. Material icons).
-- Do NOT add secrets, tokens, or `.env` files.
-- Do NOT add a dependency without a clear reason; prefer the Flutter SDK and small, well-maintained packages.
-- Keep changes focused. Do not refactor unrelated code in the same change.
+Aplikasi percakapan Flutter yang meniru tampilan dan alur aplikasi Claude.
+Balasan asisten **bukan dari AI**: teksnya lorem ipsum yang di-stream kata demi
+kata supaya terasa seperti sedang mengetik. Arsitektur sengaja dirancang agar
+`LoremChatService` dapat diganti service API sungguhan tanpa mengubah UI.
 
-## Environment
+## Tech stack
 
-- Development is done on **native Windows** (not WSL). Commands below work in PowerShell; avoid bash-only syntax (`&&` chains with `export`, `$(...)`, `rm -rf`, etc.) in scripts and docs unless a cross-platform alternative is given.
-- Use forward slashes in Dart imports and `package:` URIs. Use `path`/`path_provider` for file paths in code; never hard-code `\` or `/`.
+- Flutter / Dart
+- State management: `flutter_riverpod`
+- Navigasi: `go_router`
+- Render markdown: `flutter_markdown`
+- Penyimpanan lokal (rencana, langkah 6): `drift`, `drift_flutter`, plus
+  `drift_dev` dan `build_runner` di dev dependencies
 
-## Commands
-
-```powershell
-flutter pub get                 # install dependencies
-flutter run                     # run on the selected device
-flutter analyze                 # static analysis (must pass with no issues)
-dart format .                   # format code
-flutter test                    # run unit and widget tests
-flutter test --coverage         # tests with coverage
-```
-
-Before finishing any task, run `dart format .`, `flutter analyze`, and `flutter test`. All three must pass.
-
-## Project structure
-
-Feature-first layout under `lib/`:
+## Struktur proyek
 
 ```
 lib/
-  main.dart                  # entry point, runApp only
-  app/
-    app.dart                 # MaterialApp, routing, theme wiring
-    router.dart              # route definitions
-    theme/                   # colors, typography, ThemeData (light + dark)
-  core/
-    constants/               # spacing, durations, strings
-    utils/                   # small pure helpers
-    widgets/                 # shared, feature-agnostic widgets
-  features/
-    chat/
-      data/                  # repositories, local storage, lorem ipsum generator
-      domain/                # models (Message, Conversation), interfaces
-      presentation/
-        screens/             # full pages (chat screen, conversation list)
-        widgets/             # message bubble, composer, typing indicator
-        state/               # controllers / notifiers / providers
-test/                        # mirrors lib/ structure
+├── main.dart
+├── app.dart                      # MaterialApp, tema, router
+├── core/
+│   ├── theme/                    # warna, tipografi, spacing
+│   ├── router/                   # go_router
+│   └── utils/
+├── features/
+│   ├── chat/
+│   │   ├── data/                 # lorem_chat_service, chat_repository_impl
+│   │   ├── domain/               # message, conversation, chat_service
+│   │   └── presentation/         # chat_screen, chat_controller, widgets/
+│   └── conversations/
+│       └── presentation/         # daftar percakapan (drawer)
+└── shared/
+    └── widgets/
+test/                             # mencerminkan struktur lib/
+integration_test/                 # tes yang berjalan di perangkat/emulator
 ```
 
-Guidelines:
+## Arsitektur
 
-- `domain/` must not import Flutter UI code or anything from `data/` implementations.
-- `presentation/` talks to `domain/` interfaces, never directly to generator internals.
-- One public widget or class per file; file name matches the class in `snake_case`.
+Tiga lapisan per fitur: `presentation → domain ← data`.
 
-## Lorem ipsum "AI" behavior
+- **domain**: Dart murni. Model (`Message`, `Conversation`) dan kontrak
+  (`ChatService`, nanti `ChatRepository`). Tidak boleh meng-import Flutter,
+  drift, atau paket HTTP.
+- **data**: implementasi kontrak domain (`LoremChatService`, nanti drift DAO
+  dan `ChatRepositoryImpl`).
+- **presentation**: layar, widget, dan controller Riverpod. Boleh bergantung
+  pada domain, **tidak boleh meng-import langsung dari `data/`**. Implementasi
+  disambungkan lewat provider.
 
-- Put the generator behind an interface (e.g. `ReplyGenerator`) so the reply source stays swappable and testable.
-- The generator takes the user's message as input but may ignore it; output must be deterministic when given a seed (for tests).
-- Reply length should vary (short, medium, multi-paragraph) so the UI is exercised with realistic content, including line breaks and long unbroken words.
-- Simulate latency and streaming with a `Duration` injected from constants, so tests can use zero delay.
-- Support cancelling an in-progress reply when the user leaves the screen or sends a new message.
+### Kontrak `ChatService`
 
-## UI guidelines
+```dart
+abstract class ChatService {
+  Stream<String> reply(List<Message> history);
+}
+```
 
-- Match the structure and spacing rhythm of the Claude app: a centered, readable message column with a max width on large screens, a bottom composer that grows with multi-line input, and a clear distinction between user and assistant messages.
-- Build with Material 3 (`useMaterial3: true`) and centralize all colors and text styles in `app/theme/`. No hard-coded colors or font sizes inside feature widgets.
-- Support light and dark mode.
-- Use design tokens from `core/constants/` for spacing and radii instead of magic numbers.
-- Layout must be responsive: test narrow phone, wide phone, tablet, and desktop/web widths. Avoid fixed widths and heights; prefer `Flexible`, `Expanded`, `ConstrainedBox`, and `LayoutBuilder`.
-- Keep the message list performant: use `ListView.builder`, stable keys, and avoid rebuilding the whole list on every streamed character (rebuild only the active message).
-- Respect accessibility: semantic labels on icon buttons, minimum 48x48 tap targets, text scaling up to at least 1.5x without overflow.
+- Stream mengeluarkan **delta** (potongan teks), bukan teks utuh.
+- Membatalkan `StreamSubscription` = tombol "stop generate".
+- Jangan mengubah signature ini tanpa diskusi; UI dan controller bergantung
+  padanya.
 
-## Code style
+### Repository
 
-- Follow the Dart style guide and the rules in `analysis_options.yaml` (`flutter_lints` or stricter). Do not silence lints with `// ignore:` without an explanatory comment.
-- Prefer `const` constructors and `final` fields; make models immutable (`copyWith` for updates).
-- Keep widgets small. Extract a new widget class instead of a helper method that returns a widget.
-- Use `async`/`await` and `Stream`; always cancel subscriptions, timers, and controllers in `dispose()`.
-- No `print`; use `debugPrint` or a logger, and remove debug output before finishing.
-- Public classes and non-obvious functions get short `///` doc comments. Explain why, not what.
+`ChatRepository` (interface di `domain/`, implementasi di `data/`) diperkenalkan
+bersamaan dengan drift. Sebelum itu, controller menyimpan pesan di memori dan
+memanggil `ChatService` langsung. Rencana dua implementasi:
+`InMemoryChatRepository` (pengembangan dan tes) dan `DriftChatRepository`.
 
-## State management
+### Alur kirim pesan
 
-Use one approach consistently across the app. Check `pubspec.yaml` and existing code before adding anything, and follow what is already in use. If nothing is chosen yet, ask before introducing a new state management package.
+1. `Composer` memanggil `ChatController.send(text)`.
+2. Controller menambahkan `Message` role `user`, lalu `Message` kosong role
+   `assistant`.
+3. Controller mendengarkan `chatService.reply(history)`.
+4. Tiap delta ditambahkan ke pesan asisten via `copyWith(text: ...)`, state
+   berubah, UI menggambar ulang.
+5. Stream selesai = generate selesai; stop = cancel subscription.
+
+## Konvensi kode
+
+- Model **immutable**: `const` constructor, field `final`, sediakan `copyWith`.
+- Nama file `snake_case`; satu kelas publik utama per file.
+- Tidak ada logika bisnis di widget; taruh di controller.
+- Pakai `const` sedapat mungkin.
+- Identifier dalam bahasa Inggris; komentar boleh dalam bahasa Indonesia.
+- Jangan menulis ke database di setiap delta streaming. Simpan teks lengkap
+  setelah stream selesai.
+
+## Perintah
+
+```
+flutter pub get                  # pasang dependency
+dart format .                    # format kode
+flutter analyze                  # harus bersih tanpa warning
+flutter test                     # jalankan semua tes
+flutter run                      # jalankan app
+dart run build_runner build --delete-conflicting-outputs   # setelah drift ditambahkan
+```
 
 ## Testing
 
-- Unit-test the lorem ipsum generator (determinism with a seed, length bounds, cancellation).
-- Unit-test controllers/notifiers with a fake generator and zero delay.
-- Widget-test the chat screen: sending a message adds a user bubble, an assistant reply appears, the composer clears, and empty input cannot be sent.
-- Add a regression test for every bug fixed.
-- Tests must not depend on real time; inject fake delays or use `fakeAsync`.
+- File tes mengikuti struktur `lib/` dan berakhiran `_test.dart`, misalnya
+  `test/features/chat/data/lorem_chat_service_test.dart`.
+- Import tes memakai `package:<nama_paket>/...`, bukan path relatif.
+- Service dan controller dites tanpa UI. Untuk `LoremChatService`, set
+  `minDelay` dan `maxDelay` ke `Duration.zero` agar tes cepat.
+- Tes widget tetap di `test/`; tes integrasi di `integration_test/`.
+- Setiap perubahan logika di domain, data, atau controller disertai tes.
 
-## Commit and PR conventions
+## Status dan rencana
 
-- Small, focused commits with imperative messages (e.g. `Add typing indicator to chat screen`).
-- Mention what was verified (analyze, format, tests, and which device or screen size was checked).
-- Include screenshots or a short recording for visible UI changes.
+- [x] 1. Buat proyek dan pasang paket
+- [x] 2. Domain dan service palsu: `Message`, `Conversation`, `ChatService`,
+      `LoremChatService` (+ tes)
+- [ ] 3. `ChatScreen` dengan data di memori (`ChatController`, `MessageList`,
+      `MessageBubble`, `Composer`)
+- [ ] 4. Poles tampilan ala Claude: tema, auto-scroll, indikator mengetik,
+      markdown
+- [ ] 5. Daftar percakapan dan navigasi `go_router`
+- [ ] 6. Penyimpanan drift dan `ChatRepository`
+- [ ] 7. Opsional: stop generate, regenerate, salin pesan, judul otomatis,
+      dark mode
 
-## When unsure
+## Yang perlu dihindari
 
-- Prefer the simplest approach that fits the existing structure.
-- If a request conflicts with the hard rules above, stop and explain instead of working around them.
-- Ask before making architectural decisions that are not covered here (state management package, persistence, navigation package).
+- Jangan meng-hardcode API key atau rahasia apa pun di repo.
+- Jangan menambah dependency tanpa alasan yang jelas.
+- Jangan mengubah UI saat hanya mengganti sumber data; perubahan sumber data
+  harus berhenti di lapisan `data` dan provider.
+- Jangan menaruh implementasi konkret di `domain/`.
