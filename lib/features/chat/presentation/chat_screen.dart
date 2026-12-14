@@ -14,7 +14,7 @@ class ChatScreen extends ConsumerWidget {
     final controller = ref.read(chatControllerProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Lorem Chat')),
+      appBar: AppBar(title: const Text('Chat AI Caritana mah')),
       body: Column(
         children: [
           Expanded(child: MessageList(messages: state.messages)),
