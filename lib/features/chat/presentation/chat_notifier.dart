@@ -18,7 +18,7 @@ class ChatState {
       );
 }
 
-class ChatController extends Notifier<ChatState> {
+class ChatNotifier extends Notifier<ChatState> {
   StreamSubscription<String>? _subscription;
   Completer<void>? _done;
   int _idCounter = 0;
@@ -93,5 +93,5 @@ class ChatController extends Notifier<ChatState> {
   String _nextId() => 'm${_idCounter++}';
 }
 
-final chatControllerProvider =
-    NotifierProvider<ChatController, ChatState>(ChatController.new);
+final chatNotifierProvider =
+    NotifierProvider<ChatNotifier, ChatState>(ChatNotifier.new);

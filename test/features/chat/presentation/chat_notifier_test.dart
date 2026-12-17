@@ -6,7 +6,7 @@ import 'package:flutter_conversation/features/chat/chat_providers.dart';
 import 'package:flutter_conversation/features/chat/data/lorem_chat_service.dart';
 import 'package:flutter_conversation/features/chat/domain/chat_service.dart';
 import 'package:flutter_conversation/features/chat/domain/message.dart';
-import 'package:flutter_conversation/features/chat/presentation/chat_controller.dart';
+import 'package:flutter_conversation/features/chat/presentation/chat_notifier.dart';
 
 /// Service yang delta-nya dikendalikan manual oleh tes.
 class _FakeChatService implements ChatService {
@@ -29,11 +29,11 @@ void main() {
     final container = _makeContainer(
       LoremChatService(minDelay: Duration.zero, maxDelay: Duration.zero),
     );
-    final controller = container.read(chatControllerProvider.notifier);
+    final notifier = container.read(chatNotifierProvider.notifier);
 
-    await controller.send('Halo');
+    await notifier.send('Halo');
 
-    final state = container.read(chatControllerProvider);
+    final state = container.read(chatNotifierProvider);
     expect(
       state.messages.map((m) => m.role),
       [MessageRole.user, MessageRole.assistant],
@@ -45,45 +45,45 @@ void main() {
 
   test('input kosong atau spasi saja diabaikan', () async {
     final container = _makeContainer(_FakeChatService());
-    final controller = container.read(chatControllerProvider.notifier);
+    final notifier = container.read(chatNotifierProvider.notifier);
 
-    await controller.send('   ');
+    await notifier.send('   ');
 
-    expect(container.read(chatControllerProvider).messages, isEmpty);
+    expect(container.read(chatNotifierProvider).messages, isEmpty);
   });
 
   test('send saat masih generate diabaikan', () async {
     final container = _makeContainer(_FakeChatService());
-    final controller = container.read(chatControllerProvider.notifier);
+    final notifier = container.read(chatNotifierProvider.notifier);
 
-    final first = controller.send('satu');
-    await controller.send('dua'); // langsung kembali, tidak menambah pesan
+    final first = notifier.send('satu');
+    await notifier.send('dua'); // langsung kembali, tidak menambah pesan
 
-    expect(container.read(chatControllerProvider).messages.length, 2);
+    expect(container.read(chatNotifierProvider).messages.length, 2);
 
-    controller.stop();
+    notifier.stop();
     await first;
   });
 
   test('delta ditambahkan bertahap dan stop mempertahankan teks', () async {
     final fake = _FakeChatService();
     final container = _makeContainer(fake);
-    final controller = container.read(chatControllerProvider.notifier);
+    final notifier = container.read(chatNotifierProvider.notifier);
 
-    final future = controller.send('Halo');
-    expect(container.read(chatControllerProvider).isGenerating, isTrue);
+    final future = notifier.send('Halo');
+    expect(container.read(chatNotifierProvider).isGenerating, isTrue);
 
     fake.controller.add('Lorem');
     await pumpEventQueue();
-    expect(container.read(chatControllerProvider).messages.last.text, 'Lorem');
+    expect(container.read(chatNotifierProvider).messages.last.text, 'Lorem');
 
-    controller.stop();
+    notifier.stop();
     await future;
 
     fake.controller.add(' ipsum'); // sudah dihentikan, harus diabaikan
     await pumpEventQueue();
 
-    final state = container.read(chatControllerProvider);
+    final state = container.read(chatNotifierProvider);
     expect(state.messages.last.text, 'Lorem');
     expect(state.isGenerating, isFalse);
   });

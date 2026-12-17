@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
-import 'chat_controller.dart';
+import 'chat_notifier.dart';
 import 'widgets/composer.dart';
 import 'widgets/message_list.dart';
 
@@ -10,8 +10,8 @@ class ChatScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(chatControllerProvider);
-    final controller = ref.read(chatControllerProvider.notifier);
+    final state = ref.watch(chatNotifierProvider);
+    final notifier = ref.read(chatNotifierProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Chat AI Caritana mah')),
@@ -20,8 +20,8 @@ class ChatScreen extends ConsumerWidget {
           Expanded(child: MessageList(messages: state.messages)),
           Composer(
             isGenerating: state.isGenerating,
-            onSend: controller.send,
-            onStop: controller.stop,
+            onSend: notifier.send,
+            onStop: notifier.stop,
           ),
         ],
       ),

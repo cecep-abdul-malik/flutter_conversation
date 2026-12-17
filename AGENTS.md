@@ -32,7 +32,7 @@ lib/
 │   ├── chat/
 │   │   ├── data/                 # lorem_chat_service, chat_repository_impl
 │   │   ├── domain/               # message, conversation, chat_service
-│   │   └── presentation/         # chat_screen, chat_controller, widgets/
+│   │   └── presentation/         # chat_screen, chat_notifier, widgets/
 │   └── conversations/
 │       └── presentation/         # daftar percakapan (drawer)
 └── shared/
@@ -50,7 +50,7 @@ Tiga lapisan per fitur: `presentation → domain ← data`.
   drift, atau paket HTTP.
 - **data**: implementasi kontrak domain (`LoremChatService`, nanti drift DAO
   dan `ChatRepositoryImpl`).
-- **presentation**: layar, widget, dan controller Riverpod. Boleh bergantung
+- **presentation**: layar, widget, dan notifier Riverpod. Boleh bergantung
   pada domain, **tidak boleh meng-import langsung dari `data/`**. Implementasi
   disambungkan lewat provider.
 
@@ -64,22 +64,22 @@ abstract class ChatService {
 
 - Stream mengeluarkan **delta** (potongan teks), bukan teks utuh.
 - Membatalkan `StreamSubscription` = tombol "stop generate".
-- Jangan mengubah signature ini tanpa diskusi; UI dan controller bergantung
+- Jangan mengubah signature ini tanpa diskusi; UI dan notifier bergantung
   padanya.
 
 ### Repository
 
 `ChatRepository` (interface di `domain/`, implementasi di `data/`) diperkenalkan
-bersamaan dengan drift. Sebelum itu, controller menyimpan pesan di memori dan
+bersamaan dengan drift. Sebelum itu, notifier menyimpan pesan di memori dan
 memanggil `ChatService` langsung. Rencana dua implementasi:
 `InMemoryChatRepository` (pengembangan dan tes) dan `DriftChatRepository`.
 
 ### Alur kirim pesan
 
-1. `Composer` memanggil `ChatController.send(text)`.
-2. Controller menambahkan `Message` role `user`, lalu `Message` kosong role
+1. `Composer` memanggil `ChatNotifier.send(text)`.
+2. Notifier menambahkan `Message` role `user`, lalu `Message` kosong role
    `assistant`.
-3. Controller mendengarkan `chatService.reply(history)`.
+3. Notifier mendengarkan `chatService.reply(history)`.
 4. Tiap delta ditambahkan ke pesan asisten via `copyWith(text: ...)`, state
    berubah, UI menggambar ulang.
 5. Stream selesai = generate selesai; stop = cancel subscription.
@@ -88,7 +88,7 @@ memanggil `ChatService` langsung. Rencana dua implementasi:
 
 - Model **immutable**: `const` constructor, field `final`, sediakan `copyWith`.
 - Nama file `snake_case`; satu kelas publik utama per file.
-- Tidak ada logika bisnis di widget; taruh di controller.
+- Tidak ada logika bisnis di widget; taruh di notifier.
 - Pakai `const` sedapat mungkin.
 - Identifier dalam bahasa Inggris; komentar boleh dalam bahasa Indonesia.
 - Jangan menulis ke database di setiap delta streaming. Simpan teks lengkap
@@ -109,18 +109,18 @@ dart run build_runner build --delete-conflicting-outputs   # setelah drift ditam
 
 - File tes mengikuti struktur `lib/` dan berakhiran `_test.dart`, misalnya
   `test/features/chat/data/lorem_chat_service_test.dart`.
-- Import tes memakai `package:<nama_paket>/...`, bukan path relatif.
-- Service dan controller dites tanpa UI. Untuk `LoremChatService`, set
+- Import tes memakai `package:flutter_conversation/...`, bukan path relatif.
+- Service dan notifier dites tanpa UI. Untuk `LoremChatService`, set
   `minDelay` dan `maxDelay` ke `Duration.zero` agar tes cepat.
 - Tes widget tetap di `test/`; tes integrasi di `integration_test/`.
-- Setiap perubahan logika di domain, data, atau controller disertai tes.
+- Setiap perubahan logika di domain, data, atau notifier disertai tes.
 
 ## Status dan rencana
 
 - [x] 1. Buat proyek dan pasang paket
 - [x] 2. Domain dan service palsu: `Message`, `Conversation`, `ChatService`,
       `LoremChatService` (+ tes)
-- [x] 3. `ChatScreen` dengan data di memori (`ChatController`, `MessageList`,
+- [x] 3. `ChatScreen` dengan data di memori (`ChatNotifier`, `MessageList`,
       `MessageBubble`, `Composer`)
 - [ ] 4. Poles tampilan ala Claude: tema, auto-scroll, indikator mengetik,
       markdown
