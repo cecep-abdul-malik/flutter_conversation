@@ -14,6 +14,7 @@ kata supaya terasa seperti sedang mengetik. Arsitektur sengaja dirancang agar
 - Flutter / Dart
 - State management: `flutter_riverpod`
 - Navigasi: `go_router`
+- UI Material: `material_ui` (pengganti `package:flutter/material.dart`)
 - Render markdown: `flutter_markdown`
 - Penyimpanan lokal (rencana, langkah 6): `drift`, `drift_flutter`, plus
   `drift_dev` dan `build_runner` di dev dependencies
@@ -86,6 +87,8 @@ memanggil `ChatService` langsung. Rencana dua implementasi:
 
 ## Konvensi kode
 
+- Import widget Material dari `package:material_ui/material_ui.dart`. Jangan
+  memakai `package:flutter/material.dart`; sudah deprecated sejak Flutter 3.47.
 - Model **immutable**: `const` constructor, field `final`, sediakan `copyWith`.
 - Nama file `snake_case`; satu kelas publik utama per file.
 - Tidak ada logika bisnis di widget; taruh di notifier.
