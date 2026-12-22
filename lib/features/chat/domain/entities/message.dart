@@ -13,17 +13,17 @@
 //   With drift, regenerate, or undo, older state snapshots stay intact because
 //   nothing is ever mutated in place.
 class Message {
-  final String id;
-  final String text;
-  final String userId;
-  final DateTime sentAt;
-
   Message({
     required this.id,
     required this.text,
     required this.userId,
     required this.sentAt,
   });
+
+  final String id;
+  final String text;
+  final String userId;
+  final DateTime sentAt;
 
   // Update with copying
   Message copyWith(String? text) => Message(
