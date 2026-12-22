@@ -16,13 +16,13 @@ class Message {
   final String id;
   final String text;
   final String userId;
-  final DateTime createdAt;
+  final DateTime sentAt;
 
   Message({
     required this.id,
     required this.text,
     required this.userId,
-    required this.createdAt,
+    required this.sentAt,
   });
 
   // Update with copying
@@ -30,7 +30,7 @@ class Message {
     id: id,
     text: text ?? this.text,
     userId: userId,
-    createdAt: createdAt,
+    sentAt: sentAt,
     // Why making `text` nullable? we don't update unless we have the new text, right?
     // Well in cases where copyWith only has one paramater, it doesn't make sense.
     // However, where copyWith has more than one paramater (as is likely for other entities),
