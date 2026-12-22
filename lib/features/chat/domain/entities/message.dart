@@ -17,12 +17,14 @@ class Message {
     required this.id,
     required this.text,
     required this.senderId,
+    required this.conversationId,
     required this.sentAt,
   });
 
   final String id;
   final String text;
   final String senderId;
+  final String conversationId;
   final DateTime sentAt;
 
   // Update with copying
@@ -30,6 +32,7 @@ class Message {
     id: id,
     text: text ?? this.text,
     senderId: senderId,
+    conversationId: conversationId,
     sentAt: sentAt,
     // Why making `text` nullable? we don't update unless we have the new text, right?
     // Well in cases where copyWith only has one paramater, it doesn't make sense.
