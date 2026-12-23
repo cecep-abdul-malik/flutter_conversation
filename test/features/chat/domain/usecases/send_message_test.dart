@@ -17,7 +17,7 @@ class MockChatRepository extends Mock implements ChatRepository {
 void main() {
   late MockChatRepository repository;
   late SendMessage sendMessage;
-  final messageId = 'id-1';
+  const messageId = 'id-1';
 
   setUp(() {
     repository = MockChatRepository();

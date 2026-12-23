@@ -13,3 +13,5 @@ analyzer:
 linter:
   rules:
     - sort_constructors_first
+    - prefer_const_constructors_in_immutables
+    - prefer_const_constructors
