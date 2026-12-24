@@ -13,6 +13,10 @@ tmp/
 .swiftpm/
 migrate_working_dir/
 
+# Generated codes
+*.freezed.dart
+*.g.dart
+
 # IntelliJ related
 *.iml
 *.ipr
