@@ -11,9 +11,9 @@ import '../exceptions/message_exception.dart';
 import '../entities/message.dart';
 
 class SendMessage {
-  SendMessage(this._messageRepository, this._generateId);
+  SendMessage(this._chatRepository, this._generateId);
 
-  final ChatRepository _messageRepository;
+  final ChatRepository _chatRepository;
   final String Function() _generateId;
 
   Future<void> call({
@@ -33,6 +33,6 @@ class SendMessage {
       sentAt: DateTime.now(),
     );
 
-    return _messageRepository.sendMessage(message);
+    return _chatRepository.sendMessage(message);
   }
 }
