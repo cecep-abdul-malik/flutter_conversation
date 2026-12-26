@@ -1,7 +1,7 @@
 # flutter_conversation
 
 In this project, I learn to build simple generic chat App.
-In this branch, I try not to rely on AI code generation.
+I also try not to rely on AI code generation.
 
 ## Architecture
 
