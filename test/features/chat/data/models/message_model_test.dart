@@ -6,10 +6,10 @@ void main() {
   test('MessageModel.fromJson + .toEntity', () {
     const json = {
       'id': '1',
-      'conversation_id': '8',
-      'sender_id': '3',
+      'conversation': '8',
+      'sender': '3',
       'text': 'Halo',
-      'sent_at': '2026-12-18T09:00:00Z',
+      'sentAt': '2026-12-18T09:00:00Z',
     };
 
     final model = MessageModel.fromJson(json);

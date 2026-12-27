@@ -12,9 +12,9 @@ abstract class MessageModel with _$MessageModel {
   const factory MessageModel({
     required String id,
     required String text,
-    @JsonKey(name: 'sender_id') required String senderId,
-    @JsonKey(name: 'conversation_id') required String conversationId,
-    @JsonKey(name: 'sent_at') required DateTime sentAt,
+    @JsonKey(name: 'sender') required String senderId,
+    @JsonKey(name: 'conversation') required String conversationId,
+    required DateTime sentAt,
   }) = _MessageModel;
 
   factory MessageModel.fromJson(Map<String, dynamic> json) => _$MessageModelFromJson(json);
