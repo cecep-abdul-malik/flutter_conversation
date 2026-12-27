@@ -18,7 +18,6 @@ class SendMessage {
 
   Future<void> call({
     required String text,
-    required String senderId,
     required String conversationId,
   }) {
     final content = text.trim();
@@ -28,7 +27,7 @@ class SendMessage {
     final message = Message(
       id: _generateId(),
       text: content,
-      senderId: senderId,
+      senderId: '', // TODO: use AuthRepo
       conversationId: conversationId,
       sentAt: DateTime.now(),
     );
