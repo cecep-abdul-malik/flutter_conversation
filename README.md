@@ -17,9 +17,9 @@ lib/features/chat/
 
 `presentation ← domain → data`: Domain does not depend on other layers.
 
-Why feature-first?\
+**Why feature-first?**\
 Projects grow in features, not layers. It's also intuitive too.
 
-Why using use cases and other files that are absent in main branch?\
+**Always use use cases.**\
 **I want scalable and simpler rule**.
 I don't want to overthink whether I add a use case or call repository directly, for example.
