@@ -1,4 +1,4 @@
-import '../entities/user.dart';
+import 'package:flutter_conversation/features/user/domain/entities/user.dart';
 
 abstract class AuthRepository  {
   Future<void> signUp({
