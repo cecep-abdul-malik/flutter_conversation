@@ -25,20 +25,20 @@ void main() {
   });
 
   test('sends trimmed message', () async {
-    await sendMessage(text: '   Cuy!   ', senderId: '', conversationId: '');
+    await sendMessage(text: '   Cuy!   ', conversationId: '');
     expect(repository.sent?.text, 'Cuy!');
   });
 
   test('rejects empty message', () async {
     await expectLater(
-      () => sendMessage(text: '', senderId: '', conversationId: ''),
+      () => sendMessage(text: '', conversationId: ''),
       throwsA(isA<EmptyMessageException>()),
     );
     expect(repository.sent, null);
   });
 
   test('id generator called correctly', () async {
-    await sendMessage(text: '-', senderId: '', conversationId: '');
+    await sendMessage(text: '-', conversationId: '');
     expect(repository.sent?.id, messageId);
   });
 }
