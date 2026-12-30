@@ -20,6 +20,25 @@ lib/features/chat/
 **Why feature-first?**\
 Projects grow in features, not layers. It's also intuitive too.
 
-**Always use use cases.**\
-**I want scalable and simpler rule**.
-I don't want to overthink whether I add a use case or call repository directly, for example.
+### When to Add a Use Case
+
+By default, notifiers call repositories directly.
+
+Add a use case if **any** of these is true:
+
+1. The action needs more than one repository or service.
+2. The same logic is used by more than one notifier.
+3. The action has steps or decisions before or after calling
+   a repository that are not UI concerns and do not fit in
+   a single entity.
+
+These do **not** require a use case:
+
+- Rules about a single object (put them in the entity or
+  value object).
+- Loading and error state (notifier).
+- Display formatting (presentation layer).
+- Mapping between models and entities (repository).
+
+Security rules, such as permissions, must always be enforced
+on the backend.
