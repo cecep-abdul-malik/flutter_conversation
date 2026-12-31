@@ -1,13 +1,15 @@
 import 'package:flutter_conversation/features/user/domain/entities/user.dart';
 
-abstract class AuthRepository  {
+import '../value_objects/email.dart';
+
+abstract class AuthRepository {
   Future<void> signUp({
-    required String email,
+    required Email email,
     required String password,
     required String name,
   });
 
-  Future<void> logIn({required String email, required String password});
+  Future<void> logIn({required Email email, required String password});
   Future<void> logOut();
   Stream<User?> watchAuthState();
 }
