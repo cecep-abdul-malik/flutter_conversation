@@ -19,6 +19,7 @@ dependencies:
   pocketbase: ^0.26.0
   riverpod_annotation: ^4.0.8
   uuid: ^4.7.0
+  web_socket_channel: ^3.0.3
 
 dev_dependencies:
   flutter_test:
